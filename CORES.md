@@ -1,15 +1,16 @@
 # Cores: Gruvbox dark com destaque vermelho
 
-O dwm usa a paleta **Gruvbox dark**: vermelho `#fb4934` sobre o fundo `#282828`. O st, o dmenu e o dunst seguem a mesma paleta.
+O dwm usa a paleta **Gruvbox dark**: vermelho apagado `#9d0006` (faded red), com texto creme `#ebdbb2` por cima, sobre o fundo `#282828`. O st, o dmenu e o dunst seguem a mesma paleta.
 
 ## A paleta (o que o dwm usa)
 
 | Nome Gruvbox | Hex | Uso no dwm |
 |---|---|---|
-| bright red | `#fb4934` | **Destaque**: tag ativa, título e borda da janela com foco |
-| bg0 | `#282828` | Fundo da barra, texto sobre o destaque, fundo da tela |
+| faded red | `#9d0006` | **Destaque**: tag ativa, título e borda da janela com foco |
+| bright red | `#fb4934` | Cursor, textos vermelhos sobre o fundo escuro e notificações críticas (o `#9d0006` é escuro demais para texto sobre `#282828`) |
+| bg0 | `#282828` | Fundo da barra e da tela |
 | bg2 | `#504945` | Borda das janelas sem foco |
-| fg1 | `#ebdbb2` | Texto da barra |
+| fg1 | `#ebdbb2` | Texto da barra e texto sobre o destaque |
 
 ## dwm: `dwm/config.h`
 
@@ -17,8 +18,8 @@ O dwm usa a paleta **Gruvbox dark**: vermelho `#fb4934` sobre o fundo `#282828`.
 static const char col_gray1[] = "#282828"; /* fundo da barra          */
 static const char col_gray2[] = "#504945"; /* borda da janela inativa */
 static const char col_gray3[] = "#ebdbb2"; /* texto da barra          */
-static const char col_gray4[] = "#282828"; /* texto sobre o destaque  */
-static const char col_cyan[]  = "#fb4934"; /* destaque: vermelho      */
+static const char col_gray4[] = "#ebdbb2"; /* texto sobre o destaque  */
+static const char col_cyan[]  = "#9d0006"; /* destaque: faded red     */
 ```
 
 Os nomes (`col_gray1`, `col_cyan`) vêm do dwm original. O nome não importa, o valor sim.
@@ -43,9 +44,12 @@ Saia do dwm (`Alt+Shift+q`) e rode `startx` de novo.
 
 ### Trocas rápidas de destaque
 
+Cores escuras (como a atual) pedem texto claro em `col_gray4` (`#ebdbb2`); cores claras (`#fb4934`, `#fabd2f`) pedem texto escuro (`#282828`).
+
 | Quer o destaque em | `col_cyan` |
 |---|---|
-| Vermelho claro (atual) | `#fb4934` |
+| Vermelho apagado (atual) | `#9d0006` |
+| Vermelho claro | `#fb4934` |
 | Amarelo | `#fabd2f` |
 | Amarelo escuro | `#d79921` |
 | Laranja | `#fe8019` |
@@ -86,18 +90,18 @@ xrdb -merge ~/.Xresources     # vale para os terminais abertos depois
 
 ## Notificações: `share/dunstrc`
 
-Fundo `#282828` em todas, barra de progresso `#fb4934`.
+Fundo `#282828` em todas, barra de progresso `#9d0006`.
 
 | Urgência | Texto | Moldura |
 |---|---|---|
 | Baixa | `#a89984` | `#504945` |
-| Normal | `#ebdbb2` | `#fb4934` |
-| Crítica | `#ebdbb2` | `#cc241d` (vermelho escuro; fica até você fechar) |
+| Normal | `#ebdbb2` | `#9d0006` |
+| Crítica | `#ebdbb2` | `#fb4934` (vermelho claro, mais vivo que a normal; fica até você fechar) |
 
 ## Testar uma cor antes
 
 ```sh
-printf '\033[48;2;251;73;52m        \033[0m\n'    # mostra #fb4934 (251,73,52 em decimal)
+printf '\033[48;2;157;0;6m        \033[0m\n'      # mostra #9d0006 (157,0,6 em decimal)
 ```
 
 ## Outros apps: GTK, zathura e CopyQ
@@ -106,5 +110,5 @@ printf '\033[48;2;251;73;52m        \033[0m\n'    # mostra #fb4934 (251,73,52 em
 |---|---|---|
 | GTK3 (Firefox, LibreOffice) | `xdg/gtk-3.0/settings.ini` | Adwaita escuro (`GTK_THEME=Adwaita:dark` no `.xinitrc`), ícones Papirus-Dark |
 | GTK2 | `gtkrc-2.0` | Adwaita-dark |
-| zathura | `xdg/zathurarc` | Fundo `#282828`, texto `#ebdbb2`, barra `#504945`, destaque `#fb4934`; o PDF é recolorido (`Ctrl+r` volta ao original) |
-| CopyQ | `copyq-gruvbox.ini` | Fundo `#282828`, seleção `#fb4934`; aplicar uma vez com `copyq loadTheme /usr/local/share/dwm-config/copyq-gruvbox.ini` |
+| zathura | `xdg/zathurarc` | Fundo `#282828`, texto `#ebdbb2`, barra `#504945`, seleção `#9d0006` com texto `#ebdbb2`, textos da barra de comando `#fb4934`; o PDF é recolorido (`Ctrl+r` volta ao original) |
+| CopyQ | `copyq-gruvbox.ini` | Fundo `#282828`, seleção `#9d0006` com texto `#ebdbb2`; aplicar uma vez com `copyq loadTheme /usr/local/share/dwm-config/copyq-gruvbox.ini` |

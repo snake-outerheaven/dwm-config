@@ -1,6 +1,6 @@
 # dwm-config
 
-dwm 6.4 para OpenBSD, em Gruvbox dark (vermelho `#fb4934` sobre `#282828`),
+dwm 6.4 para OpenBSD, em Gruvbox dark (destaque vermelho apagado `#9d0006` sobre `#282828`),
 fonte Cascadia Code e áreas de trabalho em algarismos romanos (I a IX).
 
 ![dwm-config no OpenBSD](docs/dwm.png)
