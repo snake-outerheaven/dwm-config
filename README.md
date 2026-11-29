@@ -1,6 +1,6 @@
 # dwm-config
 
-dwm 6.4 para OpenBSD, em Gruvbox dark (amarelo `#fabd2f` sobre `#282828`),
+dwm 6.4 para OpenBSD, em Gruvbox dark (vermelho `#fb4934` sobre `#282828`),
 fonte Cascadia Code e áreas de trabalho em algarismos romanos (I a IX).
 
 ![dwm-config no OpenBSD](docs/dwm.png)
@@ -126,7 +126,7 @@ O dmenu fica como vem. O st foi ajustado para lembrar o alacritty:
 | Modo vi (selecionar com o teclado) | `Ctrl+Shift+Espaço` ou `Ctrl+Shift+Esc` |
 | Busca | `Ctrl+Shift+f` / `Ctrl+Shift+b` |
 | Linhas e caixas desenhadas pelo st | Automático (boxdraw) |
-| Cores Gruvbox dark (cursor amarelo `#fabd2f`) | Do `config.h` e de `/usr/local/share/dwm-config/Xresources`; um `~/.Xresources` seu, se existir, tem prioridade |
+| Cores Gruvbox dark (cursor vermelho `#fb4934`) | Do `config.h` e de `/usr/local/share/dwm-config/Xresources`; um `~/.Xresources` seu, se existir, tem prioridade |
 
 Patches ligados em `st/patches.h`: reflow, scrollback (+ mouse), clipboard,
 keyboard_select, boxdraw, anysize e xresources. Para ligar ou desligar outro,

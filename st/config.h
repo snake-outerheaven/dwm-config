@@ -209,7 +209,7 @@ static const char *colorname[] = {
 	[255] = 0,
 
 	/* more colors can be added after 255 to use with DefaultXX */
-	"#fabd2f", /* 256 -> cursor */
+	"#fb4934", /* 256 -> cursor */
 	"#282828", /* 257 -> rev cursor*/
 	"#282828", /* 258 -> bg */
 	"#ebdbb2", /* 259 -> fg */

@@ -1,10 +1,10 @@
-! /usr/local/share/dwm-config/Xresources - paleta Gruvbox dark (amarelo #fabd2f), igual ao dwm
+! /usr/local/share/dwm-config/Xresources - paleta Gruvbox dark (vermelho #fb4934), igual ao dwm
 ! O .xinitrc carrega este arquivo e depois o seu ~/.Xresources, se existir (o seu vence).
 
 ! base
 *.background:   #282828
 *.foreground:   #ebdbb2
-*.cursorColor:  #fabd2f
+*.cursorColor:  #fb4934
 
 ! cores normais (0-7)
 *.color0:  #282828

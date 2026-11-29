@@ -9,7 +9,7 @@
   },
   "display": {
     "separator": "  ",
-    "color": { "keys": "yellow", "title": "red" }
+    "color": { "keys": "red", "title": "red" }
   },
   "modules": [
     "title",
