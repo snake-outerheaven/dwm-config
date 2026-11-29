@@ -142,6 +142,7 @@ O Gruvbox não fica só no dwm e no st. O `.xinitrc` aponta os apps para os arqu
 | GTK3 (Firefox, LibreOffice) | `xdg/gtk-3.0/settings.ini` | `XDG_CONFIG_DIRS` e `GTK_THEME=Adwaita:dark` no `.xinitrc` (ícones Papirus-Dark) |
 | GTK2 | `gtkrc-2.0` | `GTK2_RC_FILES` no `.xinitrc` |
 | zathura | `xdg/zathurarc` | `XDG_CONFIG_DIRS` (Gruvbox; `Ctrl+r` liga e desliga o PDF escuro) |
+| fastfetch | `xdg/fastfetch/config.jsonc` | `XDG_CONFIG_DIRS` (logo do Debian em vermelho em qualquer sistema) |
 | CopyQ | `copyq-gruvbox.ini` | Uma vez: `copyq loadTheme /usr/local/share/dwm-config/copyq-gruvbox.ini` |
 
 Um arquivo seu em `~/.config/zathura/` ou `~/.gtkrc-2.0`, se existir, vence. O tema GTK3 é forçado pelo
