@@ -1,5 +1,5 @@
 #!/bin/sh
-# ~/.xinitrc - dwm Gruvbox no OpenBSD (iniciar com: startx)
+# ~/.xinitrc - dwm Tango no OpenBSD (iniciar com: startx)
 # Os programas da sessao (barra, dunst, copyq, xidle) o proprio dwm sobe:
 # veja autostart[] em ~/dwm-config/dwm/config.h. Nada aqui usa o seu ~/bin.
 
@@ -19,8 +19,8 @@ export GTK_THEME="${GTK_THEME:-Adwaita:dark}"
 xrdb -merge /usr/local/share/dwm-config/Xresources
 [ -f ~/.Xresources ] && xrdb -merge ~/.Xresources
 
-# fundo solido Gruvbox; se voce criou um wallpaper com o feh, ele vence
-xsetroot -solid "#282828"
+# fundo solido Tango; se voce criou um wallpaper com o feh, ele vence
+xsetroot -solid "#2e3436"
 [ -f ~/.fehbg ] && sh ~/.fehbg
 
 exec dwm

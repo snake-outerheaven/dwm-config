@@ -1,38 +1,33 @@
-# Cores: Gruvbox dark com destaque vermelho
+# Cores: Tango com destaque sky blue
 
-O dwm usa a paleta **Gruvbox dark**: vermelho apagado `#9d0006` (faded red), com texto creme `#ebdbb2` por cima, sobre o fundo `#282828`. O st, o dmenu e o dunst seguem a mesma paleta.
+Nesta branch (`flexipatch`) o rice usa a paleta **Tango** (a do projeto Tango Desktop): destaque sky blue `#729fcf` com texto escuro `#2e3436` por cima, sobre o fundo `#2e3436`. O st, o dmenu, o dunst, o zathura e o CopyQ seguem a mesma paleta.
 
 ## A paleta (o que o dwm usa)
 
-| Nome Gruvbox | Hex | Uso no dwm |
+| Nome Tango | Hex | Uso no dwm |
 |---|---|---|
-| faded red | `#9d0006` | **Destaque**: tag ativa, título e borda da janela com foco |
-| bright red | `#fb4934` | Cursor, textos vermelhos sobre o fundo escuro e notificações críticas (o `#9d0006` é escuro demais para texto sobre `#282828`) |
-| bg0 | `#282828` | Fundo da barra e da tela |
-| bg2 | `#504945` | Borda das janelas sem foco |
-| fg1 | `#ebdbb2` | Texto da barra e texto sobre o destaque |
+| Sky Blue 1 | `#729fcf` | **Destaque**: tag ativa e borda da janela com foco; cursor do terminal |
+| Aluminium 6 | `#2e3436` | Fundo da barra e da tela; texto sobre o destaque |
+| Aluminium 5 | `#555753` | Borda das janelas sem foco; título da janela com foco |
+| Aluminium 3 | `#babdb6` | Texto das tags inativas e do título sem foco |
+| Aluminium 1 | `#eeeeec` | Texto da barra e do status |
+| Scarlet Red 1 | `#ef2929` | Janela urgente e notificações críticas |
 
 ## dwm: `dwm/config.h`
 
-```c
-static const char col_gray1[] = "#282828"; /* fundo da barra          */
-static const char col_gray2[] = "#504945"; /* borda da janela inativa */
-static const char col_gray3[] = "#ebdbb2"; /* texto da barra          */
-static const char col_gray4[] = "#ebdbb2"; /* texto sobre o destaque  */
-static const char col_cyan[]  = "#9d0006"; /* destaque: faded red     */
-```
+O dwm-flexipatch tem uma variável por esquema. As que mudam o visual:
 
-Os nomes (`col_gray1`, `col_cyan`) vêm do dwm original. O nome não importa, o valor sim.
-
-| Variável | Onde aparece |
+| Variável | Valor |
 |---|---|
-| `col_gray1` | Fundo da barra e das tags inativas |
-| `col_gray2` | Borda das janelas sem foco |
-| `col_gray3` | Texto das tags inativas e do status |
-| `col_gray4` | Texto da tag ativa e do título |
-| `col_cyan` | Fundo da tag ativa, do título e borda da janela com foco |
+| `normbgcolor`, `tagsnormbgcolor`, `titlenormbgcolor` | `#2e3436` |
+| `normfgcolor`, `titleselfgcolor` | `#eeeeec` |
+| `normbordercolor` | `#555753` |
+| `selbgcolor`, `selbordercolor`, `tagsselbgcolor`, `titleselbordercolor` | `#729fcf` |
+| `selfgcolor`, `tagsselfgcolor` | `#2e3436` (texto escuro, porque o sky blue é claro) |
+| `titleselbgcolor` | `#555753` |
+| `urgbgcolor`, `urgbordercolor` | `#ef2929` |
 
-O **dmenu** (pacote) recebe essas mesmas cores pelo `dmenucmd` do `config.h`, então abre em vermelho pelo `Alt+p`.
+O **dmenu** recebe essas mesmas cores pelo `dmenucmd`, então abre em azul pelo `Alt+p`.
 
 Depois de mudar:
 
@@ -42,47 +37,53 @@ cd ~/dwm-config/dwm && make && doas make install
 
 Saia do dwm (`Alt+Shift+q`) e rode `startx` de novo.
 
-### Trocas rápidas de destaque
+### Trocas rápidas de destaque (Tango)
 
-Cores escuras (como a atual) pedem texto claro em `col_gray4` (`#ebdbb2`); cores claras (`#fb4934`, `#fabd2f`) pedem texto escuro (`#282828`).
+Cores claras pedem texto escuro (`#2e3436`) em `selfgcolor`/`tagsselfgcolor`; cores escuras pedem texto claro (`#eeeeec`).
 
-| Quer o destaque em | `col_cyan` |
-|---|---|
-| Vermelho apagado (atual) | `#9d0006` |
-| Vermelho claro | `#fb4934` |
-| Amarelo | `#fabd2f` |
-| Amarelo escuro | `#d79921` |
-| Laranja | `#fe8019` |
-| Vermelho escuro | `#cc241d` |
-| Verde | `#b8bb26` |
-| Azul | `#83a598` |
-| Aqua | `#8ec07c` |
+| Quer o destaque em | Hex | Texto por cima |
+|---|---|---|
+| Sky Blue 1 (atual) | `#729fcf` | `#2e3436` |
+| Sky Blue 2 | `#3465a4` | `#eeeeec` |
+| Chameleon 1 (verde) | `#8ae234` | `#2e3436` |
+| Butter 1 (amarelo) | `#fce94f` | `#2e3436` |
+| Orange 1 | `#fcaf3e` | `#2e3436` |
+| Plum 1 (roxo) | `#ad7fa8` | `#2e3436` |
+| Scarlet Red 2 | `#cc0000` | `#eeeeec` |
+
+## Barra: o status
+
+O lado direito da barra vem do `dwm-status` (`scripts/dwm-status`, instalado em `/usr/local/libexec/dwm-config/` e iniciado pelo autostart):
+
+```
+ cpu 12% | mem 812M/7936M | vol 60% | bat 87%+ | 03/12 02:45
+```
+
+No perfil desktop a bateria some. Teste no terminal com `dwm-status -1`.
 
 ## Fundo da tela: `x11/.xinitrc`
 
 ```sh
-xsetroot -solid "#282828"     # aparece se não houver ~/.fehbg
+xsetroot -solid "#2e3436"     # aparece se não houver ~/.fehbg
 [ -f ~/.fehbg ] && sh ~/.fehbg
 ```
 
 ## Terminal: `st` e `share/Xresources`
 
-O terminal usa a paleta Gruvbox dark completa: fundo `#282828`, texto `#ebdbb2`, cursor `#fb4934`.
+Paleta Tango padrão: fundo `#2e3436`, texto `#eeeeec`, cursor `#729fcf`.
 
 | Cor | Normal (0-7) | Clara (8-15) |
 |---|---|---|
-| Preto / cinza | `#282828` | `#928374` |
-| Vermelho escuro | `#cc241d` | `#fb4934` |
-| Verde | `#98971a` | `#b8bb26` |
-| Amarelo | `#d79921` | `#fabd2f` |
-| Azul | `#458588` | `#83a598` |
-| Roxo | `#b16286` | `#d3869b` |
-| Ciano (aqua) | `#689d6a` | `#8ec07c` |
-| Branco | `#a89984` | `#ebdbb2` |
+| Preto / cinza | `#2e3436` | `#555753` |
+| Vermelho | `#cc0000` | `#ef2929` |
+| Verde | `#4e9a06` | `#8ae234` |
+| Amarelo | `#c4a000` | `#fce94f` |
+| Azul | `#3465a4` | `#729fcf` |
+| Roxo | `#75507b` | `#ad7fa8` |
+| Ciano | `#06989a` | `#34e2e2` |
+| Branco | `#d3d7cf` | `#eeeeec` |
 
-As mesmas cores estão no `st/config.h` (padrão) e no `share/Xresources`, instalado em `/usr/local/share/dwm-config/Xresources` e carregado pelo `.xinitrc` (prioridade, pelo patch xresources). Um `~/.Xresources` seu, se existir, é carregado depois e ganha.
-
-Para ajustar sem recompilar o st:
+As mesmas cores estão no `st/config.h` (padrão) e no `share/Xresources`, carregado pelo `.xinitrc`. Um `~/.Xresources` seu, se existir, é carregado depois e ganha.
 
 ```sh
 xrdb -merge ~/.Xresources     # vale para os terminais abertos depois
@@ -90,18 +91,18 @@ xrdb -merge ~/.Xresources     # vale para os terminais abertos depois
 
 ## Notificações: `share/dunstrc`
 
-Fundo `#282828` em todas, barra de progresso `#9d0006`.
+Fundo `#2e3436` em todas, barra de progresso `#729fcf`.
 
 | Urgência | Texto | Moldura |
 |---|---|---|
-| Baixa | `#a89984` | `#504945` |
-| Normal | `#ebdbb2` | `#9d0006` |
-| Crítica | `#ebdbb2` | `#fb4934` (vermelho claro, mais vivo que a normal; fica até você fechar) |
+| Baixa | `#babdb6` | `#555753` |
+| Normal | `#eeeeec` | `#729fcf` |
+| Crítica | `#eeeeec` | `#ef2929` (fica até você fechar) |
 
 ## Testar uma cor antes
 
 ```sh
-printf '\033[48;2;157;0;6m        \033[0m\n'      # mostra #9d0006 (157,0,6 em decimal)
+printf '\033[48;2;114;159;207m        \033[0m\n'   # mostra #729fcf (114,159,207 em decimal)
 ```
 
 ## Outros apps: GTK, zathura e CopyQ
@@ -110,5 +111,5 @@ printf '\033[48;2;157;0;6m        \033[0m\n'      # mostra #9d0006 (157,0,6 em d
 |---|---|---|
 | GTK3 (Firefox) | `xdg/gtk-3.0/settings.ini` | Adwaita escuro (`GTK_THEME=Adwaita:dark` no `.xinitrc`), ícones Papirus-Dark |
 | GTK2 | `gtkrc-2.0` | Adwaita-dark |
-| zathura | `xdg/zathurarc` | Fundo `#282828`, texto `#ebdbb2`, barra `#504945`, seleção `#9d0006` com texto `#ebdbb2`, textos da barra de comando `#fb4934`; o PDF é recolorido (`Ctrl+r` volta ao original) |
-| CopyQ | `copyq-gruvbox.ini` | Fundo `#282828`, seleção `#9d0006` com texto `#ebdbb2`; aplicar uma vez com `copyq loadTheme /usr/local/share/dwm-config/copyq-gruvbox.ini` |
+| zathura | `xdg/zathurarc` | Fundo `#2e3436`, texto `#eeeeec`, barra `#555753`, seleção `#729fcf` com texto `#2e3436`; o PDF é recolorido (`Ctrl+r` volta ao original) |
+| CopyQ | `copyq-tango.ini` | Fundo `#2e3436`, seleção `#729fcf` com texto `#2e3436`; aplicar uma vez com `copyq loadTheme /usr/local/share/dwm-config/copyq-tango.ini` |

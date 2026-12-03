@@ -5,9 +5,9 @@
 > Os patches ligam em `dwm/patches.h`: systray, vanitygaps, pertag, attachbottom, swallow, togglefullscreen,
 > cyclelayouts, movestack, cool_autostart, scratchpad (renamed_scratchpads), os layouts extras e, de novo,
 > **barra flutuante** (bar padding) e **cantos arredondados** (XShape, sem compositor). O `config.mk` já vem
-> com as linhas do OpenBSD (freetype do X11R6 e `-lkvm` do swallow). O `master` segue com o dwm 6.4 antigo.
+> com as linhas do OpenBSD (freetype do X11R6 e `-lkvm` do swallow). Cores em **Tango** (ver `CORES.md`). O `master` segue com o dwm 6.4 antigo, em Gruvbox.
 
-dwm 6.4 para OpenBSD, em Gruvbox dark (destaque vermelho apagado `#9d0006` sobre `#282828`),
+dwm 6.4 para OpenBSD, em Tango (destaque sky blue `#729fcf` sobre `#2e3436`),
 fonte serifada (Go Mono; DejaVu Serif no GTK) e áreas de trabalho em algarismos romanos (I a IX).
 
 ![dwm-config no OpenBSD](docs/dwm.png)
@@ -132,7 +132,7 @@ O dmenu fica como vem. O st foi ajustado para lembrar o alacritty:
 | Modo vi (selecionar com o teclado) | `Ctrl+Shift+Espaço` ou `Ctrl+Shift+Esc` |
 | Busca | `Ctrl+Shift+f` / `Ctrl+Shift+b` |
 | Linhas e caixas desenhadas pelo st | Automático (boxdraw) |
-| Cores Gruvbox dark (cursor vermelho `#fb4934`) | Do `config.h` e de `/usr/local/share/dwm-config/Xresources`; um `~/.Xresources` seu, se existir, tem prioridade |
+| Cores Tango (cursor sky blue `#729fcf`) | Do `config.h` e de `/usr/local/share/dwm-config/Xresources`; um `~/.Xresources` seu, se existir, tem prioridade |
 
 Patches ligados em `st/patches.h`: reflow, scrollback (+ mouse), clipboard,
 keyboard_select, boxdraw, anysize e xresources. Para ligar ou desligar outro,
@@ -140,16 +140,16 @@ mude o `0`/`1` lá e recompile (`cd st && make && doas make install`).
 
 ## Tema escuro nos outros apps
 
-O Gruvbox não fica só no dwm e no st. O `.xinitrc` aponta os apps para os arquivos em
+O Tango não fica só no dwm e no st. O `.xinitrc` aponta os apps para os arquivos em
 `/usr/local/share/dwm-config`, sem pôr nada no seu `$HOME`:
 
 | App | Arquivo | Como chega |
 |---|---|---|
 | GTK3 (Firefox) | `xdg/gtk-3.0/settings.ini` | `XDG_CONFIG_DIRS` e `GTK_THEME=Adwaita:dark` no `.xinitrc` (ícones Papirus-Dark, fonte DejaVu Serif) |
 | GTK2 | `gtkrc-2.0` | `GTK2_RC_FILES` no `.xinitrc` |
-| zathura | `xdg/zathurarc` | `XDG_CONFIG_DIRS` (Gruvbox; `Ctrl+r` liga e desliga o PDF escuro) |
-| fastfetch | `xdg/fastfetch/config.jsonc` | `XDG_CONFIG_DIRS` (logo do Debian em vermelho em qualquer sistema) |
-| CopyQ | `copyq-gruvbox.ini` | Uma vez: `copyq loadTheme /usr/local/share/dwm-config/copyq-gruvbox.ini` |
+| zathura | `xdg/zathurarc` | `XDG_CONFIG_DIRS` (Tango; `Ctrl+r` liga e desliga o PDF escuro) |
+| fastfetch | `xdg/fastfetch/config.jsonc` | `XDG_CONFIG_DIRS` (logo do OpenBSD, chaves em azul) |
+| CopyQ | `copyq-tango.ini` | Uma vez: `copyq loadTheme /usr/local/share/dwm-config/copyq-tango.ini` |
 
 Um arquivo seu em `~/.config/zathura/` ou `~/.gtkrc-2.0`, se existir, vence. O tema GTK3 é forçado pelo
 `GTK_THEME`; para usar outro, defina `GTK_THEME` antes do `startx`.
@@ -163,7 +163,7 @@ O `.xinitrc` roda o `~/.fehbg` a cada sessão. Para escolher a imagem:
 feh --bg-fill ~/flores.jpg    # mostra agora e grava o ~/.fehbg
 ```
 
-Sem `~/.fehbg`, fica o fundo sólido `#282828`.
+Sem `~/.fehbg`, fica o fundo sólido `#2e3436`.
 
 ## Barra
 
@@ -225,7 +225,7 @@ O que o **próprio dwm** sobe ao iniciar e encerra ao sair (`autostart[]` no `dw
 | Peça | Para quê |
 |---|---|
 | `dwm-status` | Barra: cpu, memória, volume, bateria e data; avisa a bateria em 15% e 5% |
-| `dunst -config /usr/local/share/dwm-config/dunstrc` | Notificações em Gruvbox (print salvo, volume, brilho, bateria, programas) |
+| `dunst -config /usr/local/share/dwm-config/dunstrc` | Notificações em Tango (print salvo, volume, brilho, bateria, programas) |
 | `copyq` | Histórico do clipboard (`Alt+v`) |
 | `xidle` (base) | Chama o `i3lock` após 5 min parado |
 
