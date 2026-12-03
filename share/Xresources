@@ -27,6 +27,6 @@
 *.color15: #ebdbb2
 
 ! xterm
-XTerm*faceName:       Cascadia Code
+XTerm*faceName:       Go Mono
 XTerm*faceSize:       11
 XTerm*internalBorder: 8

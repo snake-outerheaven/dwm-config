@@ -1,7 +1,7 @@
 # /usr/local/share/dwm-config/xdg/zathurarc - PDF em Gruvbox dark, destaque vermelho
 # O zathura le o zathurarc de cada pasta do XDG_CONFIG_DIRS (o .xinitrc poe esta nele);
 # um ~/.config/zathura/zathurarc seu, se existir, vence.
-set font                    "Cascadia Code 10"
+set font                    "Go Mono 10"
 set selection-clipboard     clipboard
 set recolor                 true
 set recolor-keephue         true

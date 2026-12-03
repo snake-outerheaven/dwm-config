@@ -108,7 +108,7 @@ printf '\033[48;2;157;0;6m        \033[0m\n'      # mostra #9d0006 (157,0,6 em d
 
 | App | Arquivo em `share/` | Cores |
 |---|---|---|
-| GTK3 (Firefox, LibreOffice) | `xdg/gtk-3.0/settings.ini` | Adwaita escuro (`GTK_THEME=Adwaita:dark` no `.xinitrc`), ícones Papirus-Dark |
+| GTK3 (Firefox) | `xdg/gtk-3.0/settings.ini` | Adwaita escuro (`GTK_THEME=Adwaita:dark` no `.xinitrc`), ícones Papirus-Dark |
 | GTK2 | `gtkrc-2.0` | Adwaita-dark |
 | zathura | `xdg/zathurarc` | Fundo `#282828`, texto `#ebdbb2`, barra `#504945`, seleção `#9d0006` com texto `#ebdbb2`, textos da barra de comando `#fb4934`; o PDF é recolorido (`Ctrl+r` volta ao original) |
 | CopyQ | `copyq-gruvbox.ini` | Fundo `#282828`, seleção `#9d0006` com texto `#ebdbb2`; aplicar uma vez com `copyq loadTheme /usr/local/share/dwm-config/copyq-gruvbox.ini` |

@@ -40,12 +40,10 @@ case "$SO" in
 OpenBSD)
 	# i3lock e essencial: Alt+Shift+x e o bloqueio por inatividade (xidle) dependem dele
 	ESSENCIAIS="dmenu stow i3lock"
-	OPCIONAIS="git vim--no_x11 fastfetch cascadia-code feh scrot xdg-user-dirs dbus dunst libnotify copyq ranger firefox gnome-themes-extra papirus-icon-theme"
+	OPCIONAIS="git vim--no_x11 fastfetch go-fonts feh scrot xdg-user-dirs dbus dunst libnotify copyq ranger firefox gnome-themes-extra papirus-icon-theme"
 	# nomes conferidos no openports.pl
-	G_ESCRITORIO="libreoffice libreoffice-i18n-pt-br zathura zathura-pdf-mupdf"
+	G_ESCRITORIO="zathura zathura-pdf-mupdf"
 	G_MIDIA="mpv"
-	# clangd, clang-tidy e clang-format para estudar C (o cc da base ja e o clang)
-	G_DEV="clang-tools-extra"
 	;;
 *)
 	printf '\033[31m!!\033[0m %s\n' "Sistema nao suportado: $SO (este setup e so para OpenBSD)."
@@ -61,13 +59,12 @@ msg()  { printf '\033[33m==>\033[0m %s\n' "$*"; }
 aviso(){ printf '\033[31m!!\033[0m %s\n' "$*"; }
 
 # grupos extras entram na lista de opcionais (falha vira aviso, como os demais)
-GRUPOS="${GRUPOS-escritorio midia dev}"
+GRUPOS="${GRUPOS-escritorio midia}"
 for g in $GRUPOS; do
 	case "$g" in
 	escritorio)  OPCIONAIS="$OPCIONAIS $G_ESCRITORIO" ;;
 	midia)       OPCIONAIS="$OPCIONAIS $G_MIDIA" ;;
-	dev)         OPCIONAIS="$OPCIONAIS $G_DEV" ;;
-	*)           aviso "Grupo desconhecido: $g (use escritorio, midia ou dev)" ;;
+	*)           aviso "Grupo desconhecido: $g (use escritorio ou midia)" ;;
 	esac
 done
 
@@ -197,7 +194,7 @@ msg "Pronto."
 [ -n "$falhas" ] && aviso "Pacotes opcionais que nao instalaram:$falhas"
 [ "$SIMULAR" -eq 1 ] || command -v i3lock >/dev/null || \
 	aviso "i3lock nao encontrado no PATH: Alt+Shift+x e o bloqueio automatico nao vao funcionar."
-fc-list 2>/dev/null | grep -qi "cascadia code" || \
-	aviso "Fonte Cascadia Code nao encontrada: coloque os .ttf em ~/.fonts e rode fc-cache."
+fc-list 2>/dev/null | grep -qi "go mono" || \
+	aviso "Fonte Go Mono nao encontrada: instale o pacote go-fonts e rode fc-cache."
 [ -d "$BACKUP" ] && msg "Arquivos antigos guardados em $BACKUP"
 msg "Saia da sessao atual e rode: startx"

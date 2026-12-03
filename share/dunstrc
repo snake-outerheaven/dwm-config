@@ -10,7 +10,7 @@
     width = 320
     height = (0, 140)
     notification_limit = 5
-    font = Cascadia Code 11
+    font = Go Mono 11
     frame_width = 2
     separator_height = 2
     separator_color = frame

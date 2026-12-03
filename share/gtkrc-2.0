@@ -3,3 +3,4 @@
 # Pacotes: gnome-themes-extra (Adwaita-dark do GTK2) e papirus-icon-theme
 gtk-theme-name="Adwaita-dark"
 gtk-icon-theme-name="Papirus-Dark"
+gtk-font-name="DejaVu Serif 10"

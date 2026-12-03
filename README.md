@@ -1,7 +1,7 @@
 # dwm-config
 
 dwm 6.4 para OpenBSD, em Gruvbox dark (destaque vermelho apagado `#9d0006` sobre `#282828`),
-fonte Cascadia Code e áreas de trabalho em algarismos romanos (I a IX).
+fonte serifada (Go Mono; DejaVu Serif no GTK) e áreas de trabalho em algarismos romanos (I a IX).
 
 ![dwm-config no OpenBSD](docs/dwm.png)
 
@@ -32,23 +32,22 @@ startx
 ```
 
 O `install.sh` instala os pacotes essenciais (`dmenu`, `stow`, `i3lock`), compila o `st` do repositório e os opcionais
-(`git`, `vim`, `fastfetch`, `cascadia-code`, `feh`, `scrot`, `xdg-user-dirs`, `dunst`, `libnotify`, `copyq`, `ranger`, `firefox`), compila e instala o dwm, instala os scripts em
+(`git`, `vim`, `fastfetch`, `go-fonts`, `feh`, `scrot`, `xdg-user-dirs`, `dunst`, `libnotify`, `copyq`, `ranger`, `firefox`), compila e instala o dwm, instala os scripts em
 `/usr/local/libexec/dwm-config/`, grava o perfil em `/etc/dwm-config/perfil` e aplica o pacote `x11` com o stow. Arquivos que já existirem no `$HOME` vão para
 `~/.dotfiles-backup-DATA`; nada é apagado.
 
 ### Grupos de programas extras
 
-Além dos opcionais acima, o `install.sh` instala três grupos. Todos vêm ligados; escolha com a variável `GRUPOS`:
+Além dos opcionais acima, o `install.sh` instala dois grupos. Todos vêm ligados; escolha com a variável `GRUPOS`:
 
 | Grupo | Pacotes |
 |---|---|
-| `escritorio` | `libreoffice`, `libreoffice-i18n-pt-br`, `zathura`, `zathura-pdf-mupdf` |
+| `escritorio` | `zathura`, `zathura-pdf-mupdf` |
 | `midia` | `mpv` |
-| `dev` | `clang-tools-extra` (`clangd`, `clang-tidy`, `clang-format`) |
 
 ```sh
-GRUPOS="dev midia" sh install.sh   # só esses dois grupos
-GRUPOS="" sh install.sh            # nenhum (o LibreOffice é pesado)
+GRUPOS="midia" sh install.sh       # só o grupo midia
+GRUPOS="" sh install.sh            # nenhum
 ```
 
 À mão:
@@ -139,14 +138,14 @@ O Gruvbox não fica só no dwm e no st. O `.xinitrc` aponta os apps para os arqu
 
 | App | Arquivo | Como chega |
 |---|---|---|
-| GTK3 (Firefox, LibreOffice) | `xdg/gtk-3.0/settings.ini` | `XDG_CONFIG_DIRS` e `GTK_THEME=Adwaita:dark` no `.xinitrc` (ícones Papirus-Dark) |
+| GTK3 (Firefox) | `xdg/gtk-3.0/settings.ini` | `XDG_CONFIG_DIRS` e `GTK_THEME=Adwaita:dark` no `.xinitrc` (ícones Papirus-Dark, fonte DejaVu Serif) |
 | GTK2 | `gtkrc-2.0` | `GTK2_RC_FILES` no `.xinitrc` |
 | zathura | `xdg/zathurarc` | `XDG_CONFIG_DIRS` (Gruvbox; `Ctrl+r` liga e desliga o PDF escuro) |
 | fastfetch | `xdg/fastfetch/config.jsonc` | `XDG_CONFIG_DIRS` (logo do Debian em vermelho em qualquer sistema) |
 | CopyQ | `copyq-gruvbox.ini` | Uma vez: `copyq loadTheme /usr/local/share/dwm-config/copyq-gruvbox.ini` |
 
 Um arquivo seu em `~/.config/zathura/` ou `~/.gtkrc-2.0`, se existir, vence. O tema GTK3 é forçado pelo
-`GTK_THEME` (é o único jeito de o LibreOffice ficar escuro); para usar outro, defina `GTK_THEME` antes do `startx`.
+`GTK_THEME`; para usar outro, defina `GTK_THEME` antes do `startx`.
 Pacotes (grupo opcional do `install.sh`): `gnome-themes-extra` e `papirus-icon-theme`.
 
 ## Wallpaper
