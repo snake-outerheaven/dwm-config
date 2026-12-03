@@ -31,31 +31,33 @@ fonte serifada (Go Mono; DejaVu Serif no GTK) e áreas de trabalho em algarismos
 ## Instalação
 
 ```sh
-git clone https://github.com/snake-outerheaven/dwm-config ~/dwm-config
+git clone -b flexipatch https://github.com/snake-outerheaven/dwm-config ~/dwm-config
 cd ~/dwm-config
 sh install.sh -n     # simulação: mostra o que faria
 sh install.sh        # instala de verdade
 startx
 ```
 
-O `install.sh` instala os pacotes essenciais (`dmenu`, `stow`, `i3lock`), compila o `st` do repositório e os opcionais
-(`git`, `vim`, `fastfetch`, `go-fonts`, `feh`, `scrot`, `xdg-user-dirs`, `dunst`, `libnotify`, `copyq`, `ranger`, `firefox`), compila e instala o dwm, instala os scripts em
-`/usr/local/libexec/dwm-config/`, grava o perfil em `/etc/dwm-config/perfil` e aplica o pacote `x11` com o stow. Arquivos que já existirem no `$HOME` vão para
-`~/.dotfiles-backup-DATA`; nada é apagado.
+O `install.sh` segue a mesma estrutura do `install.sh` do cwm-config, com duas etapas a mais para o dwm:
 
-### Grupos de programas extras
-
-Além dos opcionais acima, o `install.sh` instala dois grupos. Todos vêm ligados; escolha com a variável `GRUPOS`:
+| Etapa | O que faz |
+|---|---|
+| `checagens` | Só OpenBSD, nunca como root, precisa do `doas` e de `dwm/config.h`, `dwm/patches.h` e `st/config.h` |
+| `pacotes` | Um `pkg_add` só, com o que faltar (lista abaixo); confere depois quem ficou de fora |
+| `compilar` | dwm e st do repositório em `/usr/local/bin` (o pacote `st`, se houver, sai) |
+| `sistema` | Scripts em `/usr/local/libexec/dwm-config/`, temas em `/usr/local/share/dwm-config/`, perfil em `/etc/dwm-config/perfil` |
+| `dotfiles` | `~/.xinitrc` e `~/.xsession` com o stow; o que estiver no caminho vai para `~/.dwm-backup-DATA` e volta se o stow acusar conflito |
+| `pastas` | `xdg-user-dirs-update` (Downloads, onde o print salva) |
 
 | Grupo | Pacotes |
 |---|---|
-| `escritorio` | `zathura`, `zathura-pdf-mupdf` |
-| `midia` | `mpv` |
+| Sessão | `stow` `git` `dbus` `dunst` `libnotify` `copyq` `xclip` `i3lock` `scrot` `feh` `dmenu` `xdg-utils` `xdg-user-dirs` |
+| Fontes | `go-fonts` `noto-fonts` `noto-cjk` `noto-emoji` |
+| Tema | `gnome-themes-extra` `papirus-icon-theme` |
+| Apps | `firefox` `ranger` `cmus` `htop` `mpv` `zathura` `zathura-pdf-mupdf` |
+| Extras | `vim--no_x11` `fastfetch` `curl` `lsblk` |
 
-```sh
-GRUPOS="midia" sh install.sh       # só o grupo midia
-GRUPOS="" sh install.sh            # nenhum
-```
+Se algo falhar, o resumo no fim lista o que não instalou e o script sai com erro; rodar de novo só instala o que falta.
 
 À mão:
 

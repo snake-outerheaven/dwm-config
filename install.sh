@@ -1,200 +1,234 @@
 #!/bin/sh
-# install.sh - instala o ambiente dwm Tango no OpenBSD
+# install.sh - instala o desktop dwm (Tango) completo no OpenBSD
+# Mesma estrutura do install.sh do cwm-config, mais as duas etapas que o dwm
+# precisa: compilar dwm e st e instalar os scripts e temas do sistema.
 #
-# Uso (na raiz do repositorio):
-#   sh install.sh            instala pacotes, compila dwm e st e aplica os dotfiles
-#   sh install.sh -n         so mostra o que faria, sem mudar nada
+#   sh install.sh       instala o que faltar e aplica tudo
+#   sh install.sh -n    so mostra o que faria (nada muda)
+#   PERFIL=desktop sh install.sh   forca o perfil (padrao: detecta pela bateria)
 #
-# Grupos de programas extras (todos por padrao):
-#   GRUPOS="escritorio midia dev"
-#   GRUPOS="dev" sh install.sh       so o grupo dev
-#   GRUPOS="" sh install.sh          nenhum grupo extra (o escritorio e pesado)
-#
-# Perfil da maquina (detectado sozinho pela bateria):
-#   notebook   barra com bateria e avisos de bateria baixa
-#   desktop    sem bateria: a bateria some da barra e nao ha avisos
-#   PERFIL=desktop sh install.sh     forca o perfil (grava em /etc/dwm-config/perfil)
-#
-# O que vai para onde:
-#   /usr/local/bin/dwm, /usr/local/bin/st          compilados do repositorio
-#   /usr/local/libexec/dwm-config/                 scripts (barra, print, midia, perfil)
-#   /usr/local/share/dwm-config/                   Xresources, dunstrc, temas GTK/zathura/CopyQ
-#   /etc/dwm-config/perfil                         desktop ou notebook
-#   ~/.xinitrc e ~/.xsession                       unicos arquivos no $HOME (stow)
-# O seu ~/bin nunca e tocado. Arquivos que atrapalham o stow vao para ~/.dotfiles-backup-DATA.
+# Escopo: pacotes (doas pkg_add), dwm e st em /usr/local/bin, scripts em
+# /usr/local/libexec/dwm-config, temas em /usr/local/share/dwm-config, o perfil
+# em /etc/dwm-config/perfil e os arquivos do seu $HOME (.xinitrc e .xsession).
+# Nao mexe em doas.conf, servicos, rede nem firmware: isso e seu.
 
 set -u
 
-SIMULAR=0
-[ "${1:-}" = "-n" ] && SIMULAR=1
-
-REPO=$(cd "$(dirname "$0")" && pwd)
-DWM_DIR="$REPO/dwm"
-BACKUP="$HOME/.dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
-
-SO=$(uname -s)
-
-# pacotes: essenciais (o ambiente nao sobe sem eles) e opcionais (falha vira aviso).
-# O st vem compilado da pasta st/ do repositorio (scrollback, reflow, modo vi).
-case "$SO" in
-OpenBSD)
-	# i3lock e essencial: Alt+Shift+x e o bloqueio por inatividade (xidle) dependem dele
-	ESSENCIAIS="dmenu stow i3lock"
-	OPCIONAIS="git vim--no_x11 fastfetch go-fonts feh scrot xdg-user-dirs dbus dunst libnotify copyq ranger firefox gnome-themes-extra papirus-icon-theme"
-	# nomes conferidos no openports.pl
-	G_ESCRITORIO="zathura zathura-pdf-mupdf"
-	G_MIDIA="mpv"
-	;;
-*)
-	printf '\033[31m!!\033[0m %s\n' "Sistema nao suportado: $SO (este setup e so para OpenBSD)."
-	exit 1
-	;;
+SIMULA=0
+case "${1:-}" in
+"") ;;
+-n) SIMULA=1 ;;
+*) printf 'uso: sh install.sh [-n]\n' >&2; exit 2 ;;
 esac
-# pacotes stow aplicados no $HOME
-STOW_PACOTES="x11"
 
-falhas=""
+# -P: caminho fisico, o mesmo que o readlink -f devolve mais abaixo
+REPO=$(cd "$(dirname "$0")" && pwd -P)
+BACKUP="$HOME/.dwm-backup-$(date +%Y%m%d-%H%M%S)"
+LIBEXEC=/usr/local/libexec/dwm-config
+SHARE=/usr/local/share/dwm-config
 
-msg()  { printf '\033[33m==>\033[0m %s\n' "$*"; }
-aviso(){ printf '\033[31m!!\033[0m %s\n' "$*"; }
-
-# grupos extras entram na lista de opcionais (falha vira aviso, como os demais)
-GRUPOS="${GRUPOS-escritorio midia}"
-for g in $GRUPOS; do
-	case "$g" in
-	escritorio)  OPCIONAIS="$OPCIONAIS $G_ESCRITORIO" ;;
-	midia)       OPCIONAIS="$OPCIONAIS $G_MIDIA" ;;
-	*)           aviso "Grupo desconhecido: $g (use escritorio ou midia)" ;;
-	esac
-done
-
-# pacotes: pkg_add, pkg_info e pkg_delete
-instalado() {
-	pkg_info -e "${1%%--*}-[0-9]*" >/dev/null 2>&1
-}
-instalar() {
-	rodar doas pkg_add -I "$1"
-}
-remover() {
-	rodar doas pkg_delete "$1"
-}
-
-rodar() {
-	if [ "$SIMULAR" -eq 1 ]; then
-		printf '    [simulado] %s\n' "$*"
+msg()  { printf '==> %s\n' "$*"; }
+aviso() { printf '!!  %s\n' "$*" >&2; }
+faz() {
+	if [ "$SIMULA" -eq 1 ]; then
+		printf '    [simulacao] %s\n' "$*"
 	else
 		"$@"
 	fi
 }
 
-# 1. conferencias
-msg "Sistema: $SO"
-command -v doas >/dev/null || { aviso "doas nao encontrado. Configure o /etc/doas.conf."; exit 1; }
-[ -f "$DWM_DIR/config.h" ] && [ -f "$REPO/st/config.h" ] || { aviso "Arvore incompleta: faltam dwm/ ou st/ ao lado do install.sh."; exit 1; }
-[ "$SIMULAR" -eq 1 ] && msg "Modo simulacao: nada sera alterado."
+# ---------------------------------------------------------------------------
+# 1. checagens
+# ---------------------------------------------------------------------------
+checagens() {
+	[ "$(uname -s)" = OpenBSD ] || { aviso "este instalador e so para OpenBSD"; exit 1; }
+	[ "$(id -u)" -ne 0 ] || { aviso "rode como o seu usuario, nao como root"; exit 1; }
+	command -v doas >/dev/null || { aviso "falta o doas: configure o /etc/doas.conf"; exit 1; }
+	[ -f "$REPO/dwm/config.h" ] && [ -f "$REPO/dwm/patches.h" ] && [ -f "$REPO/st/config.h" ] ||
+	    { aviso "arvore incompleta: faltam dwm/config.h, dwm/patches.h ou st/config.h"; exit 1; }
+}
 
-# 2. pacotes
-msg "Instalando pacotes essenciais: $ESSENCIAIS"
-for p in $ESSENCIAIS; do
-	if instalado "$p"; then
-		printf '    %s ja instalado\n' "$p"
-	else
-		instalar "$p" || { aviso "Falhou: $p"; exit 1; }
-	fi
-done
+# ---------------------------------------------------------------------------
+# 2. pacotes: um programa por funcao (nomes conferidos no openports.pl)
+#    xidle, xsetroot, xprop, xbacklight e sndioctl ja vem na base;
+#    o st nao e pacote: vem compilado da pasta st/ (etapa 4)
+# ---------------------------------------------------------------------------
+P_SESSAO="stow git dbus dunst libnotify copyq xclip i3lock scrot feh dmenu xdg-utils xdg-user-dirs"
+P_FONTES="go-fonts noto-fonts noto-cjk noto-emoji"
+P_TEMA="gnome-themes-extra papirus-icon-theme"
+P_APPS="firefox ranger cmus htop mpv zathura zathura-pdf-mupdf"
+P_EXTRAS="vim--no_x11 fastfetch curl lsblk"
 
-msg "Instalando pacotes opcionais: $OPCIONAIS"
-for p in $OPCIONAIS; do
-	if instalado "$p"; then
-		printf '    %s ja instalado\n' "$p"
-	else
-		instalar "$p" || { aviso "Nao instalou: $p (seguindo)"; falhas="$falhas $p"; }
-	fi
-done
+FALHOU=""
 
-# 3. compilar e instalar o dwm
-msg "Compilando o dwm"
-( cd "$DWM_DIR" && rodar make clean && rodar make ) || { aviso "Falha ao compilar o dwm."; exit 1; }
-rodar doas make -C "$DWM_DIR" install || { aviso "Falha ao instalar o dwm."; exit 1; }
+# padrao do pkg_info -e para um nome do pkg_add: "nome" vira "nome-*" e
+# "nome--flavor" vira "nome-*-flavor" (ex.: vim--no_x11 -> vim-*-no_x11)
+padrao() {
+	case "$1" in
+	*--?*)	echo "${1%%--*}-*-${1#*--}" ;;
+	*)	echo "$1-*" ;;
+	esac
+}
 
-# 3b. compilar e instalar o st do repositorio
-ST_DIR="$REPO/st"
-if instalado st; then
-	msg "Removendo o st do pacote (o do repositorio substitui)"
-	remover st || aviso "Nao removeu o pacote st (seguindo)"
-fi
-msg "Compilando o st"
-( cd "$ST_DIR" && rodar make clean && rodar make ) || { aviso "Falha ao compilar o st."; exit 1; }
-rodar doas make -C "$ST_DIR" install || { aviso "Falha ao instalar o st."; exit 1; }
-
-# 4. dotfiles com stow (com backup do que atrapalhar)
-msg "Aplicando dotfiles: $STOW_PACOTES"
-for pac in $STOW_PACOTES; do
-	[ -d "$REPO/$pac" ] || { aviso "Pacote $pac nao existe no repositorio (seguindo)"; continue; }
-	( cd "$REPO/$pac" && find . -type f ) | while read -r f; do
-		alvo="$HOME/${f#./}"
-		if [ -e "$alvo" ] && [ ! -L "$alvo" ]; then
-			destino="$BACKUP/${f#./}"
-			printf '    backup: %s -> %s\n' "$alvo" "$destino"
-			rodar mkdir -p "$(dirname "$destino")"
-			rodar mv "$alvo" "$destino"
-		fi
+pacotes() {
+	falta=""
+	for p in $P_SESSAO $P_FONTES $P_TEMA $P_APPS $P_EXTRAS; do
+		pkg_info -e "$(padrao "$p")" >/dev/null 2>&1 || falta="$falta $p"
 	done
-	rodar stow --no-folding -d "$REPO" -t "$HOME" "$pac" || aviso "stow falhou em $pac"
-done
-
-# 4b. scripts e arquivos do sistema (fora do $HOME)
-LIBEXEC=/usr/local/libexec/dwm-config
-SHARE=/usr/local/share/dwm-config
-msg "Instalando scripts em $LIBEXEC e arquivos em $SHARE"
-rodar doas install -d -m 755 "$LIBEXEC" "$SHARE" /etc/dwm-config || { aviso "Falha ao criar as pastas do sistema."; exit 1; }
-for f in "$REPO"/scripts/*; do
-	rodar doas install -m 755 "$f" "$LIBEXEC/" || { aviso "Falha ao instalar $f"; exit 1; }
-done
-# share/ tem subpastas (xdg/gtk-3.0): a arvore e copiada como esta
-for f in $(cd "$REPO/share" && find . -type f); do
-	f=${f#./}
-	rodar doas install -d -m 755 "$SHARE/$(dirname "$f")" || { aviso "Falha ao criar $SHARE/$(dirname "$f")"; exit 1; }
-	rodar doas install -m 644 "$REPO/share/$f" "$SHARE/$f" || { aviso "Falha ao instalar $f"; exit 1; }
-done
-
-# 4c. perfil da maquina: notebook (com bateria) ou desktop
-PERFIL_DETECTADO=$(sh "$REPO/scripts/perfil-maquina" -d)
-case "${PERFIL:-}" in
-desktop|notebook) PERFIL_FINAL=$PERFIL ;;
-'')               PERFIL_FINAL=$PERFIL_DETECTADO ;;
-*)                aviso "PERFIL=$PERFIL invalido (use desktop ou notebook); usando o detectado"
-                  PERFIL_FINAL=$PERFIL_DETECTADO ;;
-esac
-msg "Perfil da maquina: $PERFIL_FINAL (detectado: $PERFIL_DETECTADO)"
-if [ "$SIMULAR" -eq 1 ]; then
-	printf '    [simulado] gravar "%s" em /etc/dwm-config/perfil\n' "$PERFIL_FINAL"
-else
-	echo "$PERFIL_FINAL" | doas tee /etc/dwm-config/perfil >/dev/null
-fi
-
-# 4d. limpar o que versoes antigas deste repositorio deixaram no $HOME
-# (so links que apontam para dentro do repositorio e o perfil antigo; nada seu e apagado)
-for alvo in "$HOME/bin/dwm-status" "$HOME/bin/printar" "$HOME/bin/midia" "$HOME/bin/perfil-maquina" \
-    "$HOME/.Xresources" "$HOME/.config/dunst/dunstrc"; do
-	if [ -L "$alvo" ]; then
-		case "$(readlink "$alvo")" in
-		*dwm-config/*) msg "Removendo link antigo: $alvo"; rodar rm "$alvo" ;;
-		esac
+	if [ -z "$falta" ]; then
+		msg "pacotes: tudo instalado"
+		return
 	fi
-done
-if [ -f "$HOME/.config/dwm-config/perfil" ]; then
-	msg "Removendo perfil antigo: ~/.config/dwm-config/perfil (agora em /etc/dwm-config)"
-	rodar rm "$HOME/.config/dwm-config/perfil"
-	rodar rmdir "$HOME/.config/dwm-config" 2>/dev/null
-fi
+	msg "pacotes a instalar:$falta"
+	# pkg_add segue nos outros se um falhar; conferimos depois quem ficou de fora
+	# shellcheck disable=SC2086 # $falta precisa virar varios argumentos
+	faz doas pkg_add $falta || true
+	[ "$SIMULA" -eq 1 ] && return
+	for p in $falta; do
+		pkg_info -e "$(padrao "$p")" >/dev/null 2>&1 || FALHOU="$FALHOU $p"
+	done
+}
 
-# 5. resumo
-msg "Pronto."
-[ -n "$falhas" ] && aviso "Pacotes opcionais que nao instalaram:$falhas"
-[ "$SIMULAR" -eq 1 ] || command -v i3lock >/dev/null || \
-	aviso "i3lock nao encontrado no PATH: Alt+Shift+x e o bloqueio automatico nao vao funcionar."
-fc-list 2>/dev/null | grep -qi "go mono" || \
-	aviso "Fonte Go Mono nao encontrada: instale o pacote go-fonts e rode fc-cache."
-[ -d "$BACKUP" ] && msg "Arquivos antigos guardados em $BACKUP"
-msg "Saia da sessao atual e rode: startx"
+# ---------------------------------------------------------------------------
+# 3. dwm e st: compilados do repositorio e instalados em /usr/local/bin
+#    o pacote st, se existir, sai: o do repositorio (Go Mono, Tango) o substitui
+# ---------------------------------------------------------------------------
+compilar() {
+	if pkg_info -e 'st-*' >/dev/null 2>&1; then
+		msg "removendo o pacote st (o do repositorio substitui)"
+		faz doas pkg_delete st || aviso "nao removeu o pacote st (seguindo)"
+	fi
+	for prog in dwm st; do
+		msg "compilando o $prog"
+		if ! ( cd "$REPO/$prog" && faz make clean >/dev/null && faz make ); then
+			aviso "o $prog nao compilou"; FALHOU="$FALHOU ($prog)"; continue
+		fi
+		faz doas make -C "$REPO/$prog" install >/dev/null ||
+		    { aviso "o $prog nao instalou"; FALHOU="$FALHOU ($prog)"; }
+	done
+}
+
+# ---------------------------------------------------------------------------
+# 4. sistema: scripts da barra, print e midia em $LIBEXEC (o config.h do dwm
+#    chama por esse caminho), temas em $SHARE e o perfil da maquina
+# ---------------------------------------------------------------------------
+sistema() {
+	msg "scripts em $LIBEXEC, temas em $SHARE"
+	faz doas install -d -m 755 "$LIBEXEC" "$SHARE" /etc/dwm-config || {
+		aviso "nao criou as pastas do sistema"; FALHOU="$FALHOU (sistema)"; return
+	}
+	for f in "$REPO"/scripts/*; do
+		faz doas install -m 755 "$f" "$LIBEXEC/" || FALHOU="$FALHOU ($(basename "$f"))"
+	done
+	# share/ tem subpastas (xdg/gtk-3.0, xdg/fastfetch): a arvore e copiada como esta
+	for f in $(cd "$REPO/share" && find . -type f | sed 's|^\./||'); do
+		faz doas install -d -m 755 "$SHARE/$(dirname "$f")" &&
+		faz doas install -m 644 "$REPO/share/$f" "$SHARE/$f" || FALHOU="$FALHOU ($f)"
+	done
+
+	# notebook (com bateria: barra mostra bateria e avisa) ou desktop
+	detectado=$(sh "$REPO/scripts/perfil-maquina" -d)
+	case "${PERFIL:-}" in
+	desktop|notebook) perfil=$PERFIL ;;
+	'') perfil=$detectado ;;
+	*) aviso "PERFIL=$PERFIL invalido (use desktop ou notebook); usando $detectado"; perfil=$detectado ;;
+	esac
+	msg "perfil da maquina: $perfil (detectado: $detectado)"
+	if [ "$SIMULA" -eq 1 ]; then
+		printf '    [simulacao] gravar "%s" em /etc/dwm-config/perfil\n' "$perfil"
+	else
+		echo "$perfil" | doas tee /etc/dwm-config/perfil >/dev/null || FALHOU="$FALHOU (perfil)"
+	fi
+}
+
+# ---------------------------------------------------------------------------
+# 5. dotfiles: cada pasta da lista e um pacote do stow
+#    --no-folding: so arquivos viram link; as pastas ficam reais no $HOME
+# ---------------------------------------------------------------------------
+DOTS="x11"
+MOVIDOS=0
+LISTA=""	# arquivos movidos para o backup, para desfazer se o stow falhar
+
+dotfiles() {
+	command -v stow >/dev/null || {
+		[ "$SIMULA" -eq 1 ] && { msg "dotfiles: o stow sera instalado antes"; return; }
+		aviso "falta o stow: os dotfiles nao foram aplicados"; FALHOU="$FALHOU (dotfiles)"; return
+	}
+	# arquivo seu no lugar de um link vai para o backup; nada e apagado
+	for d in $DOTS; do
+		for f in $(cd "$REPO/$d" && find . -type f | sed 's|^\./||'); do
+			alvo="$HOME/$f"
+			# ja e link para o repo: nao mexe
+			[ "$(readlink -f "$alvo" 2>/dev/null)" = "$REPO/$d/$f" ] && continue
+			if [ -e "$alvo" ] || [ -L "$alvo" ]; then
+				msg "backup: ~/$f"
+				faz mkdir -p "$BACKUP/$(dirname "$f")"
+				faz mv "$alvo" "$BACKUP/$f"
+				MOVIDOS=$((MOVIDOS + 1))
+				LISTA="$LISTA $f"
+			fi
+		done
+	done
+	msg "dotfiles: $DOTS"
+	# shellcheck disable=SC2086 # $DOTS e a lista de pacotes do stow
+	if [ "$SIMULA" -eq 1 ]; then
+		# com backup pendente o stow -n acusaria conflito no que seria movido
+		if [ "$MOVIDOS" -eq 0 ]; then
+			stow -n --no-folding -d "$REPO" -t "$HOME" $DOTS
+		else
+			printf '    [simulacao] stow --no-folding %s (depois do backup)\n' "$DOTS"
+		fi
+	elif stow -n --no-folding -d "$REPO" -t "$HOME" $DOTS; then
+		stow --no-folding -d "$REPO" -t "$HOME" $DOTS || { aviso "o stow falhou"; FALHOU="$FALHOU (dotfiles)"; }
+	else
+		# conflito: o stow nao aplicaria nada, entao devolve os arquivos ao lugar
+		aviso "o stow acusou conflito: nada foi aplicado, devolvendo seus arquivos"
+		for f in $LISTA; do
+			mv "$BACKUP/$f" "$HOME/$f"
+		done
+		find "$BACKUP" -type d -empty -delete 2>/dev/null
+		MOVIDOS=0
+		FALHOU="$FALHOU (dotfiles)"
+	fi
+}
+
+# ---------------------------------------------------------------------------
+# 6. pastas de usuario (Documentos, Downloads, Imagens...) no idioma do $LANG
+#    o print (Print, Alt+Print) salva em Downloads; pasta que ja existe fica
+# ---------------------------------------------------------------------------
+pastas() {
+	if ! command -v xdg-user-dirs-update >/dev/null; then
+		[ "$SIMULA" -eq 1 ] && { msg "pastas: o xdg-user-dirs sera instalado antes"; return; }
+		aviso "falta o xdg-user-dirs: as pastas de usuario nao foram criadas"
+		FALHOU="$FALHOU (pastas)"
+		return
+	fi
+	msg "pastas de usuario: xdg-user-dirs-update"
+	faz xdg-user-dirs-update || { aviso "o xdg-user-dirs-update falhou"; FALHOU="$FALHOU (pastas)"; }
+}
+
+# ---------------------------------------------------------------------------
+# resumo
+# ---------------------------------------------------------------------------
+resumo() {
+	if [ "$MOVIDOS" -gt 0 ] && [ "$SIMULA" -eq 0 ]; then
+		msg "seus arquivos antigos estao em $BACKUP"
+	fi
+	if [ "$SIMULA" -eq 1 ]; then
+		msg "simulacao: nada foi alterado"
+	fi
+	if [ -n "$FALHOU" ]; then
+		aviso "nao instalados:$FALHOU (rode de novo ou instale a mao)"
+		exit 1
+	fi
+	[ "$SIMULA" -eq 1 ] || msg "pronto: saia da sessao e rode startx"
+	exit 0
+}
+
+checagens
+pacotes
+compilar
+sistema
+dotfiles
+pastas
+resumo
