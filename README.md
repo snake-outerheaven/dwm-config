@@ -1,5 +1,12 @@
 # dwm-config
 
+
+> **Branch `flexipatch` (teste):** aqui o `dwm/` é o [dwm-flexipatch](https://github.com/bakkeby/dwm-flexipatch) (commit 2b88212).
+> Os patches ligam em `dwm/patches.h`: systray, vanitygaps, pertag, attachbottom, swallow, togglefullscreen,
+> cyclelayouts, movestack, cool_autostart, scratchpad (renamed_scratchpads), os layouts extras e, de novo,
+> **barra flutuante** (bar padding) e **cantos arredondados** (XShape, sem compositor). O `config.mk` já vem
+> com as linhas do OpenBSD (freetype do X11R6 e `-lkvm` do swallow). O `master` segue com o dwm 6.4 antigo.
+
 dwm 6.4 para OpenBSD, em Gruvbox dark (destaque vermelho apagado `#9d0006` sobre `#282828`),
 fonte serifada (Go Mono; DejaVu Serif no GTK) e áreas de trabalho em algarismos romanos (I a IX).
 
