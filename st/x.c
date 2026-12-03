@@ -1303,8 +1303,15 @@ xloadfont(Font *f, FcPattern *pattern)
 
 	if ((XftPatternGetInteger(pattern, "weight", 0, &wantattr) ==
 	    XftResultMatch)) {
+		/*
+		 * Bold asks for FC_WEIGHT_BOLD (200), but some fonts ship their
+		 * bold as demibold (Go Mono Bold is 180): accept it instead of
+		 * painting bold text in the defaultattr colour.
+		 */
 		if ((XftPatternGetInteger(f->match->pattern, "weight", 0,
-		    &haveattr) != XftResultMatch) || haveattr != wantattr) {
+		    &haveattr) != XftResultMatch) ||
+		    (wantattr >= FC_WEIGHT_BOLD ? haveattr < FC_WEIGHT_DEMIBOLD
+		    : haveattr != wantattr)) {
 			f->badweight = 1;
 			fputs("font weight does not match\n", stderr);
 		}
